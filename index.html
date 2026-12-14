@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thanksgiving Dinner — The Seating Challenge</title>
+<style>
+:root{--ink:#26352d;--green:#315b43;--green2:#477b58;--cream:#fff8e9;--gold:#e5ad4c;--red:#b95343;--muted:#6b756d}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#f7ead2,#f3f0df 55%,#e4eddc);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+main{max-width:1200px;margin:auto;padding:22px}
+header{text-align:center;margin-bottom:18px}
+.kicker{color:#8a5a2b;font-weight:800;letter-spacing:.16em;text-transform:uppercase;font-size:.75rem}
+h1{font-family:Georgia,serif;font-size:clamp(2rem,5vw,3.2rem);margin:5px 0;color:#345b3e}
+.subtitle{color:#59675d;margin:0}
+.toolbar{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:18px 0}
+button{border:0;border-radius:12px;padding:11px 18px;font-weight:750;cursor:pointer;font-size:.95rem;transition:.15s}
+button:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.primary{background:var(--green);color:white;box-shadow:0 3px 0 #234331}
+.secondary{background:#fffdf7;color:#365440;border:1px solid #d8d7c6}
+.danger{background:#fff0eb;color:#a33f32;border:1px solid #e7c0b6}
+.status{background:#fffdf7;border:1px solid #e1dccb;border-radius:14px;padding:12px 16px;max-width:760px;margin:0 auto 18px;text-align:center;box-shadow:0 3px 12px #493c1b0c}
+.status strong{color:#345b3e}
+.game-layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:18px;align-items:start}
+.table-panel,.roster-panel{background:#fffcf4;border:1px solid #e1dac7;border-radius:20px;padding:15px;box-shadow:0 10px 30px #53432212}
+.panel-title{font-weight:850;color:#365840;margin:0 0 10px}
+.table-wrap{position:relative;width:100%;aspect-ratio:1.23/1;max-height:720px;min-height:410px}
+.tabletop{position:absolute;left:12%;top:12%;width:76%;height:76%;border-radius:48%;background:radial-gradient(ellipse at 50% 42%,#bd8a53,#9b6339 72%,#744729);border:12px solid #754a2d;box-shadow:inset 0 0 0 5px #d7aa72,0 12px 20px #51341f40}
+.tabletop:after{content:"";position:absolute;inset:8%;border:2px dashed #f1d7a6a0;border-radius:48%;pointer-events:none}
+.center-note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:#fff1d5;font-family:Georgia,serif;font-weight:bold;font-size:clamp(1.1rem,2.5vw,1.8rem);text-shadow:0 2px 3px #54351d}
+.center-note small{display:block;font:700 .65rem system-ui;letter-spacing:.12em;margin-top:5px}
+.food{position:absolute;z-index:2;transform:translate(-50%,-50%);background:#fff7e4;border:2px solid #f4d9a8;border-radius:14px;padding:5px 7px;min-width:54px;text-align:center;box-shadow:0 3px 7px #41250f50;font-size:1.45rem}
+.food span{display:block;font-size:.58rem;font-weight:800;color:#5e4933;white-space:nowrap}
+.seat{position:absolute;z-index:4;transform:translate(-50%,-50%);width:clamp(65px,9vw,88px);height:clamp(65px,9vw,88px);border-radius:18px;background:#f8f1df;border:3px solid #b68a55;box-shadow:0 4px 8px #523b2440;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;touch-action:manipulation}
+.seat .seat-num{position:absolute;top:-9px;left:-7px;background:#365b42;color:#fff;border-radius:20px;font-size:.62rem;font-weight:800;padding:3px 7px}
+.seat .placeholder{font-size:.67rem;color:#8b7659;font-weight:750;line-height:1.15}
+.seat.occupied{background:#fffdf6;border-color:#477b58}
+.guest-face{font-size:2rem;line-height:1}
+.guest-name{font-size:.62rem;font-weight:850;max-width:75px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.seat.drag-over{outline:4px solid #e5ad4c;outline-offset:2px}
+.roster{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.guest{position:relative;background:#f5f0e3;border:1px solid #e1d6bf;border-radius:12px;padding:9px 6px;text-align:center;cursor:grab;user-select:none;touch-action:pan-y;min-height:82px}
+.guest:active{cursor:grabbing}
+.guest.selected{outline:3px solid var(--gold)}
+.guest .face{font-size:1.8rem}
+.guest .name{font-size:.7rem;font-weight:850}
+.guest .hint{font-size:.58rem;color:#777}
+.guest.dragging{opacity:.35}
+.roster-note{font-size:.78rem;color:#69736a;line-height:1.4;margin:10px 2px 0}
+.legend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:.72rem;color:#6b756d;margin-top:7px}
+.legend span{white-space:nowrap}
+.results{display:none;margin:18px auto 0;max-width:900px;background:#fffdf6;border:1px solid #e2d6bd;border-radius:18px;padding:18px;box-shadow:0 8px 22px #4d3c1b12}
+.results.show{display:block}
+.score-big{font-family:Georgia,serif;font-size:2.4rem;color:#365b42;font-weight:bold}
+.result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin-top:12px}
+.result-card{background:#f7f2e6;border-radius:12px;padding:10px;font-size:.82rem}
+.meter{height:8px;background:#e6dfd0;border-radius:9px;overflow:hidden;margin:7px 0}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#bd5746,#e2b04d,#4e8b5e);border-radius:9px}
+.good{color:#367347}.bad{color:#ad493c}
+.help{font-size:.78rem;color:#6b756d;line-height:1.5}
+.modal-back{display:none;position:fixed;inset:0;background:#17241dcc;z-index:20;align-items:center;justify-content:center;padding:16px}
+.modal-back.show{display:flex}
+.modal{background:#fffaf0;border-radius:18px;padding:20px;max-width:420px;width:100%;box-shadow:0 15px 45px #0005}
+.modal h2{font-family:Georgia,serif;margin:0 0 5px;color:#365b42}
+.modal .close{float:right;padding:6px 10px}
+.pref-list{padding-left:20px;line-height:1.6}
+footer{text-align:center;color:#718074;font-size:.72rem;margin:18px 0 5px}
+@media(max-width:850px){.game-layout{grid-template-columns:1fr}.roster{grid-template-columns:repeat(3,1fr)}.table-wrap{min-height:360px}}
+@media(max-width:520px){main{padding:12px}.table-panel,.roster-panel{padding:10px}.table-wrap{min-height:300px;aspect-ratio:1/1}.tabletop{border-width:8px}.seat{width:58px;height:58px;border-radius:13px}.guest-face{font-size:1.5rem}.guest-name{font-size:.55rem}.roster{grid-template-columns:repeat(3,1fr)}.food{min-width:42px;padding:3px 4px;font-size:1.1rem}.food span{font-size:.48rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="kicker">A Thanksgiving seating puzzle</div>
+  <h1>Thanksgiving Dinner</h1>
+  <p class="subtitle">Seat the whole family. Keep the peace. Save room for pie.</p>
+</header>
+<div class="toolbar">
+  <button class="secondary" id="newGame">↻ New dinner</button>
+  <button class="secondary" id="reset">Clear seats</button>
+  <button class="primary" id="finish">Finish &amp; score dinner</button>
+</div>
+<div class="status" id="status"><strong>Ready to seat the family?</strong> Drag each guest into a seat. Select or hover over a guest to read their preferences.</div>
+<div class="game-layout">
+ <section class="table-panel">
+  <h2 class="panel-title">The dinner table</h2>
+  <div class="table-wrap" id="tableWrap">
+   <div class="tabletop"></div>
+   <div class="center-note">Gather<br>Together<small>THANKSGIVING</small></div>
+  </div>
+  <div class="legend"><span>🟢 Likes = sit close</span><span>🔴 Dislikes = keep apart</span><span>🍽️ Favorite foods = nearby</span></div>
+ </section>
+ <aside class="roster-panel">
+  <h2 class="panel-title">Family members <span id="remaining" style="float:right;color:#718074;font-size:.8rem"></span></h2>
+  <div class="roster" id="roster"></div>
+  <p class="roster-note">Drag a family member to an empty seat. To change a seat, drag the guest back here or onto another guest. You can also tap a guest, then tap a seat.</p>
+  <p class="help">Tip: Select a guest to see what they like and who they would rather not sit beside.</p>
+ </aside>
+</div>
+<section class="results" id="results"></section>
+<footer>Original independent game inspired by the seating-puzzle concept. No Novel Games assets or services are used.</footer>
+</main>
+<div class="modal-back" id="modalBack"><div class="modal"><button class="secondary close" id="closeModal">✕</button><h2 id="modalName"></h2><p id="modalSub" class="help"></p><div id="modalBody"></div></div></div>
+<script>
+const people=[
+ {name:"Grandpa Joe",face:"👴",likes:["Turkey","Apple pie"],dislikes:["Aunt Linda"],friends:["Uncle Bob"]},
+ {name:"Grandma Rose",face:"👵",likes:["Mashed potatoes","Pumpkin pie"],dislikes:["Cousin Max"],friends:["Grandpa Joe"]},
+ {name:"Uncle Bob",face:"👨‍🦳",likes:["Turkey","Green beans"],dislikes:["Cousin Max"],friends:["Grandpa Joe","Dad"]},
+ {name:"Aunt Linda",face:"👩‍🦳",likes:["Cranberry sauce","Apple pie"],dislikes:["Grandpa Joe"],friends:["Mom"]},
+ {name:"Dad",face:"👨",likes:["Turkey","Stuffing"],dislikes:["Uncle Bob"],friends:["Mom","Cousin Mia"]},
+ {name:"Mom",face:"👩",likes:["Mashed potatoes","Green beans"],dislikes:["Cousin Max"],friends:["Aunt Linda","Dad"]},
+ {name:"Cousin Max",face:"🧑‍🦱",likes:["Mac & cheese","Turkey"],dislikes:["Grandma Rose","Mom"],friends:["Cousin Leo"]},
+ {name:"Cousin Mia",face:"👧",likes:["Pumpkin pie","Mac & cheese"],dislikes:["Uncle Bob"],friends:["Dad","Cousin Leo"]},
+ {name:"Cousin Leo",face:"👦",likes:["Stuffing","Apple pie"],dislikes:["Aunt Linda"],friends:["Cousin Max","Cousin Mia"]},
+ {name:"Baby Lily",face:"👶",likes:["Mashed potatoes","Mac & cheese"],dislikes:["Uncle Bob"],friends:["Mom","Dad"]},
+ {name:"Neighbor Sam",face:"🧔",likes:["Green beans","Cranberry sauce"],dislikes:["Cousin Leo"],friends:["Aunt Linda"]},
+ {name:"Aunt May",face:"👩‍🦰",likes:["Turkey","Pumpkin pie"],dislikes:["Neighbor Sam"],friends:["Grandma Rose"]}
+];
+const foods=[
+ {name:"Turkey",emoji:"🦃",angle:-90},{name:"Mashed potatoes",emoji:"🥔",angle:-60},
+ {name:"Green beans",emoji:"🥗",angle:-30},{name:"Stuffing",emoji:"🍞",angle:0},
+ {name:"Cranberry sauce",emoji:"🍒",angle:30},{name:"Apple pie",emoji:"🥧",angle:60},
+ {name:"Pumpkin pie",emoji:"🎃",angle:90},{name:"Mac & cheese",emoji:"🧀",angle:120}
+];
+let seated=Array(12).fill(null),selected=null,dragId=null,round=0;
+const $=id=>document.getElementById(id);
+const wrap=$("tableWrap");
+function position(el,angle,radius){const rad=angle*Math.PI/180;el.style.left=(50+Math.cos(rad)*radius)+"%";el.style.top=(50+Math.sin(rad)*radius)+"%";}
+function buildTable(){
+ wrap.querySelectorAll(".food,.seat").forEach(e=>e.remove());
+ foods.forEach(f=>{const el=document.createElement("div");el.className="food";el.innerHTML=`${f.emoji}<span>${f.name}</span>`;position(el,f.angle,25);wrap.appendChild(el)});
+ for(let i=0;i<12;i++){
+  const seat=document.createElement("div");seat.className="seat";seat.dataset.seat=i;seat.draggable=true;position(seat,-90+i*30,49);
+  seat.addEventListener("dragstart",e=>{if(seated[i]===null){e.preventDefault();return}dragId=seated[i]});
+  seat.addEventListener("dragend",()=>{dragId=null});
+  seat.innerHTML=`<span class="seat-num">${i+1}</span><span class="placeholder">Empty<br>seat</span>`;
+  seat.addEventListener("dragover",e=>{e.preventDefault();seat.classList.add("drag-over")});
+  seat.addEventListener("dragleave",()=>seat.classList.remove("drag-over"));
+  seat.addEventListener("drop",e=>{e.preventDefault();seat.classList.remove("drag-over");if(dragId!==null)moveGuest(dragId,i)});
+  seat.addEventListener("click",()=>{if(selected!==null)moveGuest(selected,i);else if(seated[i]!==null)showPrefs(seated[i])});
+  wrap.appendChild(seat);
+ }
+ render();
+}
+function render(){
+ document.querySelectorAll(".seat").forEach((el,i)=>{
+  const p=seated[i];el.classList.toggle("occupied",p!==null);
+  el.innerHTML=`<span class="seat-num">${i+1}</span>`+(p===null?'<span class="placeholder">Empty<br>seat</span>':`<span><span class="guest-face">${people[p].face}</span><span class="guest-name">${people[p].name}</span></span>`);
+  el.title=p===null?"Empty seat":people[p].name+" — click to view preferences";
+ });
+ const roster=$("roster");roster.innerHTML="";
+ people.forEach((p,i)=>{if(seated.includes(i))return;
+  const el=document.createElement("div");el.className="guest"+(selected===i?" selected":"");el.draggable=true;
+  el.title=`Likes: ${p.likes.join(", ")}. Enjoys sitting near: ${p.friends.join(", ")}. Avoids: ${p.dislikes.join(", ")}.`;
+  el.innerHTML=`<div class="face">${p.face}</div><div class="name">${p.name}</div><div class="hint">View preferences</div>`;
+  el.addEventListener("dragstart",()=>{dragId=i;el.classList.add("dragging")});
+  el.addEventListener("dragend",()=>{dragId=null;el.classList.remove("dragging")});
+  el.addEventListener("click",()=>{selected=selected===i?null:i;render();showPrefs(i)});
+  el.addEventListener("mouseenter",()=>{if(window.matchMedia("(hover:hover)").matches)showPrefs(i,true)});
+  roster.appendChild(el);
+ });
+ roster.ondragover=e=>e.preventDefault();
+ roster.ondrop=e=>{e.preventDefault();if(dragId!==null)removeGuest(dragId)};
+ $("remaining").textContent=`${12-seated.filter(x=>x!==null).length}/12 seated`;
+}
+function moveGuest(person,seat){
+ if(person===null||person===undefined)return;
+ const old=seated.indexOf(person);
+ if(old>=0)seated[old]=null;
+ const displaced=seated[seat];
+ seated[seat]=person;
+ if(displaced!==null&&displaced!==undefined){if(old>=0)seated[old]=displaced;else selected=displaced}
+ selected=null;render();$("results").classList.remove("show");
+ $("status").innerHTML=`<strong>${people[person].name}</strong> ${old>=0?"moved to":"seated at"} seat ${seat+1}.`;
+}
+function removeGuest(person){const i=seated.indexOf(person);if(i>=0){seated[i]=null;selected=null;render();$("status").innerHTML=`<strong>${people[person].name}</strong> returned to the family list.`}}
+function showPrefs(i,quiet=false){
+ const p=people[i];$("modalName").textContent=p.face+" "+p.name;
+ $("modalSub").textContent="What makes this guest happy at dinner?";
+ $("modalBody").innerHTML=`<p><b class="good">❤️ Likes</b></p><ul class="pref-list">${p.likes.map(x=>`<li>${foods.find(f=>f.name===x)?.emoji||"🍽️"} ${x}</li>`).join("")}</ul><p><b class="good">😊 Enjoys sitting near</b></p><ul class="pref-list">${(p.friends.length?p.friends:["No particular preference"]).map(x=>`<li>${x}</li>`).join("")}</ul><p><b class="bad">💢 Would rather avoid</b></p><ul class="pref-list">${(p.dislikes.length?p.dislikes:["No one in particular"]).map(x=>`<li>${x}</li>`).join("")}</ul>`;
+ if(!quiet){$("modalBack").classList.add("show")}
+}
+$("closeModal").onclick=()=>$("modalBack").classList.remove("show");
+$("modalBack").addEventListener("click",e=>{if(e.target===$("modalBack"))$("modalBack").classList.remove("show")});
+function scoreDinner(){
+ const missing=seated.filter(x=>x===null).length;
+ if(missing){$("status").innerHTML=`<strong>${missing} seat${missing===1?" is":"s are"} still empty.</strong> Seat all 12 family members before finishing.`;return}
+ const seatOf={};seated.forEach((p,s)=>seatOf[people[p].name]=s);
+ const results=seated.map((person,seat)=>{
+  const p=people[person];let score=55,notes=[];
+  const nearSeats=[(seat+11)%12,(seat+1)%12];
+  const neighbors=nearSeats.map(s=>people[seated[s]].name);
+  const likedNeighbor=neighbors.some(n=>p.friends.includes(n));
+  const dislikedNeighbor=neighbors.some(n=>p.dislikes.includes(n));
+  if(likedNeighbor){score+=20;notes.push("Sitting beside someone they enjoy")};
+  if(dislikedNeighbor){score-=30;notes.push("Sitting beside someone they dislike")};
+  const angle=-90+seat*30;
+  const nearestFood=foods.map(f=>({f,d:Math.abs(((f.angle-angle+540)%360)-180)})).sort((a,b)=>a.d-b.d)[0];
+  if(p.likes.includes(nearestFood.f.name)){score+=25;notes.push("Near a favorite dish")};
+  else if(p.likes.includes(foods.find(f=>Math.abs(((f.angle-angle+540)%360)-180)<46)?.name)){score+=12;notes.push("Near a liked dish")};
+  else notes.push("No favorite dish nearby");
+  score=Math.max(0,Math.min(100,score));
+  return {name:p.name,face:p.face,score,notes,neighbors,dislikedNeighbor};
+ });
+ const total=Math.round(results.reduce((a,b)=>a+b.score,0)/12);
+ const disasters=results.filter(r=>r.dislikedNeighbor);
+ let headline=total>=90?"A Thanksgiving to remember!":total>=75?"A lovely family dinner!":total>=60?"A few awkward moments…":"The dinner table is a little tense!";
+ let description=total>=90?"Everyone found a comfortable place at the table. The family is delighted!":total>=75?"Most guests are happy, with just a couple of seating tweaks possible.":total>=60?"Some guests are happy, but a few would prefer different neighbors or dishes.":"There are several unhappy guests. Try rearranging the seating to keep the peace.";
+ $("results").innerHTML=`<h2 style="font-family:Georgia,serif;color:#365b42;margin:0">${headline}</h2><div class="score-big">${total}% <span style="font:700 .9rem system-ui;color:#6b756d">family happiness</span></div><p>${description}</p><p><b>${disasters.length===0?"🎉 No family disagreements!":"⚠️ "+disasters.length+" guest(s) seated beside someone they dislike."}</b></p><div class="result-grid">${results.map(r=>`<div class="result-card"><b>${r.face} ${r.name}</b><div class="meter"><i style="width:${r.score}%"></i></div><b>${r.score}% happy</b><div class="help">${r.notes.join(" · ")}</div></div>`).join("")}</div><div style="text-align:center;margin-top:16px"><button class="primary" id="again">Try another arrangement</button></div>`;
+ $("results").classList.add("show");$("status").innerHTML=`<strong>Dinner scored ${total}%.</strong> ${headline}`;
+ $("again").onclick=()=>{$("results").classList.remove("show");$("status").innerHTML="<strong>Make another arrangement.</strong> Move guests around and finish again."};
+ $("results").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function clearSeats(){seated=Array(12).fill(null);selected=null;render();$("results").classList.remove("show");$("status").innerHTML="<strong>All seats cleared.</strong> Start arranging the family."}
+function newGame(){clearSeats();round++;$("status").innerHTML=`<strong>New dinner #${round+1}.</strong> Arrange all 12 guests around the table.`}
+$("newGame").onclick=newGame;$("reset").onclick=clearSeats;$("finish").onclick=scoreDinner;
+buildTable();
+</script>
+</body>
+</html>
