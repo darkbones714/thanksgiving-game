@@ -197,9 +197,17 @@ function scoreDinner(){
   if(dislikedNeighbor){score-=30;notes.push("Sitting beside someone they dislike")};
   const angle=-90+seat*30;
   const nearestFood=foods.map(f=>({f,d:Math.abs(((f.angle-angle+540)%360)-180)})).sort((a,b)=>a.d-b.d)[0];
-  if(p.likes.includes(nearestFood.f.name)){score+=25;notes.push("Near a favorite dish")};
-  else if(p.likes.includes(foods.find(f=>Math.abs(((f.angle-angle+540)%360)-180)<46)?.name)){score+=12;notes.push("Near a liked dish")};
-  else notes.push("No favorite dish nearby");
+  
+if(p.likes.includes(nearestFood.f.name)){
+  score+=25;
+  notes.push("Near a favorite dish");
+} else if(p.likes.includes(foods.find(f=>Math.abs(((f.angle-angle+540)%360)-180)<46)?.name)){
+  score+=12;
+  notes.push("Near a liked dish");
+} else {
+  notes.push("No favorite dish nearby");
+}
+
   score=Math.max(0,Math.min(100,score));
   return {name:p.name,face:p.face,score,notes,neighbors,dislikedNeighbor};
  });
